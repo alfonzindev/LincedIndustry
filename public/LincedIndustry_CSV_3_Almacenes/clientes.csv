@@ -1,0 +1,13 @@
+﻿tipo_doc,num_doc,nombre,email,telefono,direccion,limite_credito
+RUC,20601834721,Distribuciones Costa Azul S.A.C.,compras@costaazul.pe,014382910,"Av. Separadora Industrial 680, Ate",18000
+RUC,20564719382,Minimarket El Trigal E.I.R.L.,pedidos@eltrigal.pe,016358420,"Av. Las Palmeras 1240, Los Olivos",4500
+RUC,20609315742,Comercial San Gabriel S.A.C.,abastecimiento@sangabriel.pe,014815620,"Jr. Andahuaylas 542, Cercado de Lima",12000
+RUC,20482917365,Restaurantes Buen Sabor S.R.L.,administracion@buensabor.pe,014412830,"Av. Primavera 1475, Surco",7000
+RUC,20607421893,Mercados Unidos del Pacífico S.A.C.,logistica@mercadosunidos.pe,015756430,"Av. Argentina 2130, Callao",25000
+RUC,20593847126,Gimnasios VitalFit Perú S.A.C.,compras@vitalfit.pe,016248390,"Av. Universitaria 3380, San Miguel",9000
+DNI,45871236,Luis Alberto Quispe Mamani,luis.quispe@mail.example,987654321,"Los Olivos, Lima",0
+RUC,20603187549,Hoteles Mirador del Valle S.A.C.,abastecimiento@miradorvalle.pe,014725810,"Av. El Sol 285, Miraflores",15000
+RUC,20571638492,Comercial San Martín E.I.R.L.,ventas@comercialsanmartin.pe,014093720,"Jr. Huánuco 875, La Victoria",6000
+RUC,20608254173,Eventos Brisa Marina S.A.C.,produccion@brisamarina.pe,015326190,"Av. Costanera 1630, San Miguel",8000
+RUC,20519473861,Bodegas del Parque S.A.C.,pedidos@bodegasdelparque.pe,016142850,"Av. Próceres 718, SJL",5500
+RUC,20605719384,Cafeterías Punto Verde S.R.L.,compras@puntoverde.pe,014560720,"Av. Arequipa 1860, Lince",6500

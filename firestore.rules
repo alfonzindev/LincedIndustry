@@ -1,0 +1,420 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 0. FUNCIONES AUXILIARES DE SEGURIDAD (RBAC Y PERFIL)
+    // ==========================================
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function tienePerfil() {
+      return autenticado() &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function getPerfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function esActivo() {
+      return tienePerfil() && getPerfil().activo == true;
+    }
+
+    function esRol(rol) {
+      return esActivo() && getPerfil().rol == rol;
+    }
+
+    function esAdminOficial() {
+      return autenticado() && request.auth.token.email == 'dcesitar1@gmail.com';
+    }
+
+    function esAdmin() {
+      return esAdminOficial() || esRol('administrador');
+    }
+
+    function esOperadorLogistico() {
+      return esRol('operador_logistico') || esRol('operador');
+    }
+
+    function esVentas() {
+      return esRol('ventas');
+    }
+
+    function esCompras() {
+      return esRol('compras');
+    }
+
+    function esAlmacen() {
+      return esRol('almacen') || esRol('almacenero');
+    }
+
+    function esConductor() {
+      return esRol('conductor') || esRol('chofer');
+    }
+
+    function esStaffLogistico() {
+      return esAdmin() || esOperadorLogistico();
+    }
+
+    function esPropietario(userId) {
+      return autenticado() && request.auth.uid == userId;
+    }
+
+    // ==========================================
+    // 1. COLECCIÓN /usuarios
+    // Gestión de identidades, perfiles y roles protegidos
+    // ==========================================
+    match /usuarios/{userId} {
+      // Lectura: El propio usuario puede leer su perfil; el administrador activo puede listar y leer a todos
+      allow read: if esPropietario(userId) || esAdmin();
+
+      // Registro inicial:
+      // - Un usuario normal solo puede registrarse con rol 'conductor', activo: true y con su propio UID
+      // - La cuenta administradora oficial (dcesitar1@gmail.com) puede registrarse con rol 'administrador' y activo: true
+      // - Un administrador activo puede dar de alta usuarios con cualquier rol
+      allow create: if (
+        esPropietario(userId) &&
+        request.resource.data.uid == userId &&
+        (
+          (request.resource.data.rol == 'conductor' && request.resource.data.activo == true) ||
+          (esAdminOficial() && request.resource.data.rol == 'administrador' && request.resource.data.activo == true)
+        )
+      ) || esAdmin();
+
+      // Actualización:
+      // - Administrador activo: puede cambiar roles, estado de activación y asignaciones
+      // - Usuario propietario activo: SOLO puede actualizar nombre, teléfono y fecha de última conexión
+      //   (se bloquea terminantemente la auto-elevación de rol y el cambio de estado activo)
+      allow update: if esAdmin() || (
+        esPropietario(userId) &&
+        resource.data.activo == true &&
+        request.resource.data.rol == resource.data.rol &&
+        request.resource.data.activo == resource.data.activo &&
+        (!('vehiculoAsignadoId' in resource.data) || request.resource.data.vehiculoAsignadoId == resource.data.vehiculoAsignadoId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'telefono', 'ultimaConexion'])
+      );
+
+      // Eliminación: Reservada exclusivamente a administradores activos, prohibiendo auto-eliminación
+      allow delete: if esAdmin() && request.auth.uid != userId;
+    }
+
+    // ==========================================
+    // 2. COLECCIÓN /auditoria_roles
+    // Trazabilidad de cambios de roles y privilegios (Fase 2.6)
+    // ==========================================
+    match /auditoria_roles/{auditId} {
+      // Lectura reservada al administrador activo
+      allow read: if esAdmin();
+
+      // Inserción: Solo administradores activos pueden auditar cambios, acreditando su propio UID
+      allow create: if esAdmin() && request.resource.data.adminUid == request.auth.uid;
+
+      // Inmutabilidad estricta: No se pueden modificar ni eliminar registros de auditoría
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // 3. COLECCIÓN /vehiculos
+    // Flota y telemetría acotada a conductores
+    // ==========================================
+    match /vehiculos/{vehiculoId} {
+      // Lectura: Cualquier usuario activo del ERP puede consultar la flota
+      allow read: if esActivo();
+
+      // Creación y baja de vehículos: Staff logístico
+      allow create, delete: if esStaffLogistico();
+
+      // Actualización:
+      // - Staff logístico puede reasignar camiones, cambiar estados operativos, etc.
+      // - El conductor asignado y activo ÚNICAMENTE puede transmitir telemetría física válida
+      allow update: if esStaffLogistico() || (
+        esConductor() &&
+        resource.data.conductorUid == request.auth.uid &&
+        request.resource.data.conductorUid == resource.data.conductorUid &&
+        (!('placa' in resource.data) || request.resource.data.placa == resource.data.placa) &&
+        (!('esSimulado' in resource.data) || request.resource.data.esSimulado == resource.data.esSimulado) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'ubicacionActual', 'rumbo', 'velocidad', 'ultimaActualizacion'
+        ]) &&
+        request.resource.data.ubicacionActual.lat is number &&
+        request.resource.data.ubicacionActual.lat >= -90.0 &&
+        request.resource.data.ubicacionActual.lat <= 90.0 &&
+        request.resource.data.ubicacionActual.lng is number &&
+        request.resource.data.ubicacionActual.lng >= -180.0 &&
+        request.resource.data.ubicacionActual.lng <= 180.0 &&
+        (!('velocidad' in request.resource.data) || (
+          request.resource.data.velocidad is number &&
+          request.resource.data.velocidad >= 0 &&
+          request.resource.data.velocidad <= 200
+        )) &&
+        (!('rumbo' in request.resource.data) || (
+          request.resource.data.rumbo is number &&
+          request.resource.data.rumbo >= 0 &&
+          request.resource.data.rumbo <= 360
+        )) &&
+        (!('ultimaActualizacion' in request.resource.data) || request.resource.data.ultimaActualizacion is string)
+      );
+    }
+
+    // ==========================================
+    // 3C. COLECCIÓN /conductores
+    // Catálogo maestro de conductores de transporte
+    // ==========================================
+    match /conductores/{conductorId} {
+      allow read: if esActivo();
+      allow create, update, delete: if esStaffLogistico();
+    }
+
+    // ==========================================
+    // 4. COLECCIÓN /envios
+    // Integridad comercial de órdenes de despacho y transiciones de estado
+    // ==========================================
+    match /envios/{envioId} {
+      // Staff logístico lee todos los despachos; el conductor activo solo ve sus envíos asignados por UID o email
+      allow read: if esStaffLogistico() || (
+        esConductor() && (
+          resource.data.conductorUid == request.auth.uid ||
+          (resource.data.conductorEmail != null && request.auth.token.email != null && resource.data.conductorEmail == request.auth.token.email)
+        )
+      );
+
+      // Creación y anulación exclusivas de staff logístico
+      allow create, delete: if esStaffLogistico();
+
+      // Actualización:
+      // - Staff logístico tiene control operativo integral
+      // - El conductor asignado SOLO puede avanzar estado en secuencia válida y dejar notas
+      allow update: if esStaffLogistico() || (
+        esConductor() &&
+        (resource.data.conductorUid == request.auth.uid || (resource.data.conductorEmail != null && request.auth.token.email != null && resource.data.conductorEmail == request.auth.token.email)) &&
+        request.resource.data.tipoOrigen == resource.data.tipoOrigen &&
+        request.resource.data.referenciaOrigenId == resource.data.referenciaOrigenId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'estado', 'notasEntrega', 'fechaEntrega', 'fechaSalida', 'fechaAsignacion', 'fechaEstimadaLlegada', 'receptorNombre', 'receptorDocumento', 'historialEventos', 'fechaActualizacion', 'comprobanteRef'
+        ]) && (
+          ((resource.data.estado in ['pendiente', 'asignado']) && (request.resource.data.estado in ['preparado', 'asignado', 'en_ruta', 'en_transito'])) ||
+          ((resource.data.estado in ['asignado', 'preparado']) && (request.resource.data.estado in ['en_ruta', 'en_transito'])) ||
+          ((resource.data.estado in ['en_ruta', 'en_transito']) && request.resource.data.estado == 'entregado')
+        )
+      );
+    }
+
+    // ==========================================
+    // 3B. COLECCIÓN /conductores_ubicacion
+    // Telemetría en vivo del conductor entre dispositivos (Fase 3: GPS Real)
+    // ==========================================
+    match /conductores_ubicacion/{conductorUid} {
+      // Lectura: Cualquier usuario autenticado en el ERP puede monitorear la flota en tiempo real
+      allow read: if autenticado();
+
+      // Escritura: Solo el usuario autenticado titular de su sesión puede publicar su ubicación GPS
+      allow create, update: if autenticado() &&
+        (
+          request.auth.uid == conductorUid ||
+          (request.auth.token.email != null && request.auth.token.email == conductorUid) ||
+          request.resource.data.conductorUid == request.auth.uid ||
+          (request.auth.token.email != null && request.resource.data.conductorEmail == request.auth.token.email)
+        ) &&
+        request.resource.data.modo == 'gps_real' &&
+        (!('lat' in request.resource.data) || (
+          request.resource.data.lat is number &&
+          request.resource.data.lat >= -90.0 &&
+          request.resource.data.lat <= 90.0
+        )) &&
+        (!('lng' in request.resource.data) || (
+          request.resource.data.lng is number &&
+          request.resource.data.lng >= -180.0 &&
+          request.resource.data.lng <= 180.0
+        )) &&
+        (!('velocidad' in request.resource.data) || (
+          request.resource.data.velocidad is number &&
+          request.resource.data.velocidad >= 0 &&
+          request.resource.data.velocidad <= 200
+        )) &&
+        (!('rumbo' in request.resource.data) || (
+          request.resource.data.rumbo is number &&
+          request.resource.data.rumbo >= 0 &&
+          request.resource.data.rumbo <= 360
+        ));
+
+      allow delete: if esAdmin();
+    }
+
+    // ==========================================
+    // 5. COLECCIÓN /historial_gps
+    // Bitácora de telemetría inmutable (Append-only)
+    // ==========================================
+    match /historial_gps/{registroId} {
+      // Lectura: Usuarios autenticados pueden auditar el historial de recorrido
+      allow read: if autenticado();
+
+      // Escritura:
+      // - El conductor activo solo puede insertar registros correspondientes a su identidad
+      // - Obligatorio 'modo: "gps_real"' con validación de rangos geográficos
+      allow create: if autenticado() &&
+        (
+          request.resource.data.conductorUid == request.auth.uid ||
+          (request.auth.token.email != null && request.resource.data.conductorEmail == request.auth.token.email) ||
+          esStaffLogistico()
+        ) &&
+        request.resource.data.modo == 'gps_real' &&
+        request.resource.data.lat is number &&
+        request.resource.data.lat >= -90.0 &&
+        request.resource.data.lat <= 90.0 &&
+        request.resource.data.lng is number &&
+        request.resource.data.lng >= -180.0 &&
+        request.resource.data.lng <= 180.0 &&
+        (!('velocidad' in request.resource.data) || (
+          request.resource.data.velocidad is number &&
+          request.resource.data.velocidad >= 0 &&
+          request.resource.data.velocidad <= 200
+        )) &&
+        (!('rumbo' in request.resource.data) || (
+          request.resource.data.rumbo is number &&
+          request.resource.data.rumbo >= 0 &&
+          request.resource.data.rumbo <= 360
+        ));
+
+      // Inmutabilidad de auditoría: Nadie puede modificar ni borrar registros históricos pasados
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // 5.b COLECCIÓN /historial_recorridos
+    // Registro histórico persistente de viajes y recorridos viales finalizados
+    // ==========================================
+    match /historial_recorridos/{recorridoId} {
+      // Lectura: Usuarios autenticados pueden consultar las sesiones y viajes
+      allow read: if autenticado();
+
+      // Creación/Guardado idempotente:
+      // Staff logístico (admin u operador) o conductor autenticado registrando su entrega o sesión GPS
+      allow create, update: if autenticado() && (
+        request.resource.data.conductorUid == request.auth.uid ||
+        (request.auth.token.email != null && request.resource.data.conductorEmail == request.auth.token.email) ||
+        request.auth.uid == request.resource.data.creadoPorUid ||
+        esStaffLogistico()
+      );
+
+      // Eliminación: Exclusivamente reservada al administrador oficial del sistema
+      allow delete: if esAdmin();
+    }
+
+    // ==========================================
+    // 6. DATOS MAESTROS (Fase 2.5: Persistencia Central)
+    // Clientes, Proveedores, Productos, Insumos, Materiales, Almacenes
+    // ==========================================
+
+    match /clientes/{clienteId} {
+      // Lectura permitida a cualquier usuario activo (ventas, despacho, cobranzas)
+      allow read: if esActivo();
+      // Escritura: Administrador, operador logístico o asesor comercial
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esVentas();
+    }
+
+    match /proveedores/{proveedorId} {
+      allow read: if esActivo();
+      // Escritura: Administrador, operador logístico o gestor de compras
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esCompras();
+    }
+
+    match /productos/{productoId} {
+      allow read: if esActivo();
+      // Escritura: Administrador, operador logístico o jefe de almacén
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esAlmacen();
+    }
+
+    match /insumos/{insumoId} {
+      allow read: if esActivo();
+      // Escritura: Administrador, operador logístico, compras o almacén
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esCompras() || esAlmacen();
+    }
+
+    match /insumo_proveedores/{relId} {
+      allow read: if esActivo();
+      // Relaciones comerciales de insumos y costos unitarios de proveedores
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esCompras() || esAlmacen();
+    }
+
+    match /materiales/{insumoId} {
+      allow read: if esActivo();
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esCompras() || esAlmacen();
+    }
+
+    match /almacenes/{almacenId} {
+      allow read: if esActivo();
+      // Escritura: Administrador, operador logístico o jefe de almacén
+      allow create, update, delete: if esAdmin() || esOperadorLogistico() || esAlmacen();
+    }
+
+    // ==========================================
+    // 7. COLECCIONES OPERATIVAS COMPLEMENTARIAS
+    // Rutas, Entregas, Ventas, Compras, Kardex, Configuración
+    // ==========================================
+
+    match /rutas/{rutaId} {
+      allow read: if esStaffLogistico() || esConductor();
+      allow create, update, delete: if esStaffLogistico();
+    }
+
+    match /entregas/{entregaId} {
+      allow read: if esStaffLogistico() || (
+        esConductor() && resource.data.conductorUid == request.auth.uid
+      );
+      allow create, delete: if esStaffLogistico();
+      allow update: if esStaffLogistico() || (
+        esConductor() &&
+        resource.data.conductorUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'notasEntrega', 'fechaEntrega'])
+      );
+    }
+
+    match /ventas/{ventaId} {
+      allow read: if esActivo();
+      allow create: if esAdmin() || esVentas();
+      allow update: if esAdmin() || esVentas() || esStaffLogistico() || (
+        esConductor() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'estadoEntrega', 'estadoLogistico', 'envioId', 'fechaEntrega', 'fechaActualizacion'
+        ])
+      );
+      allow delete: if esAdmin();
+    }
+
+    match /compras/{compraId} {
+      allow read: if esActivo();
+      allow create, update: if esAdmin() || esCompras();
+      allow delete: if esAdmin();
+    }
+
+    match /kardex/{kardexId} {
+      allow read: if esActivo();
+      // Kardex append-only: creación autorizada por staff de inventario; eliminación restringida exclusivamente al administrador para depuración de lotes importados
+      allow create: if esAdmin() || esAlmacen() || esStaffLogistico();
+      allow update: if false;
+      allow delete: if esAdmin();
+    }
+
+    match /auditoria_importaciones/{auditId} {
+      allow read: if esAdmin();
+      allow create: if esAdmin();
+      allow update, delete: if false;
+    }
+
+    match /config/{configId} {
+      allow read: if esActivo();
+      allow create, update, delete: if esAdmin();
+    }
+
+    // ==========================================
+    // 8. BLOQUEO PERIMETRAL POR DEFECTO
+    // Denegación estricta para cualquier ruta no contemplada
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

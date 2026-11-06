@@ -1,0 +1,25 @@
+﻿sku,nombre,categoria,unidad,costo,precio,stock_min,stock_inicial,almacen
+AGU-001,Agua sin gas Linced Aqua 625 ml,Agua embotellada,BOT,0.48,1.5,180,2400,Planta y Almacén Central
+AGU-002,Agua sin gas Linced Aqua 1 L,Agua embotellada,BOT,0.72,2.0,120,1800,Centro de Distribución Norte
+AGU-003,Agua sin gas Linced Aqua 2.5 L,Agua embotellada,BOT,1.22,3.5,80,1200,Centro de Distribución Callao
+AGU-004,Agua con gas Linced Aqua 500 ml,Agua embotellada,BOT,0.76,2.2,90,950,Planta y Almacén Central
+AGU-005,Agua de mesa Linced Aqua 7 L,Agua embotellada,BOT,2.65,6.5,50,450,Centro de Distribución Norte
+AGU-006,Agua de mesa Linced Aqua 20 L,Agua embotellada,BOT,5.8,12.0,30,240,Centro de Distribución Callao
+ENE-001,Linced Energy sabor manzana 250 ml,Bebida energética,BOT,1.12,3.0,150,1600,Planta y Almacén Central
+ENE-002,Linced Energy sabor limón 250 ml,Bebida energética,BOT,1.12,3.0,150,1450,Centro de Distribución Norte
+ENE-003,Linced Energy sabor maracuyá 250 ml,Bebida energética,BOT,1.15,3.2,150,1380,Centro de Distribución Callao
+ENE-004,Linced Energy sabor piña 250 ml,Bebida energética,BOT,1.15,3.2,150,1320,Planta y Almacén Central
+ENE-005,Linced Energy sabor naranja 250 ml,Bebida energética,BOT,1.12,3.0,150,1520,Centro de Distribución Norte
+ENE-006,Linced Energy sabor manzana 473 ml,Bebida energética,BOT,1.68,4.5,100,980,Centro de Distribución Callao
+ENE-007,Linced Energy sabor limón 473 ml,Bebida energética,BOT,1.68,4.5,100,920,Planta y Almacén Central
+ENE-008,Linced Energy sabor maracuyá 473 ml,Bebida energética,BOT,1.72,4.8,100,880,Centro de Distribución Norte
+ENE-009,Linced Energy sabor piña 473 ml,Bebida energética,BOT,1.72,4.8,100,840,Centro de Distribución Callao
+ENE-010,Linced Energy sabor naranja 473 ml,Bebida energética,BOT,1.68,4.5,100,960,Planta y Almacén Central
+JUG-001,Néctar de durazno Linced 300 ml,Néctares y jugos,BOT,0.92,2.5,120,1750,Centro de Distribución Norte
+JUG-002,Néctar de naranja Linced 300 ml,Néctares y jugos,BOT,0.92,2.5,120,1640,Centro de Distribución Callao
+JUG-003,Bebida de piña Linced 300 ml,Néctares y jugos,BOT,0.94,2.6,120,1510,Planta y Almacén Central
+JUG-004,Bebida de manzana Linced 300 ml,Néctares y jugos,BOT,0.92,2.5,120,1580,Centro de Distribución Norte
+JUG-005,Néctar de durazno Linced 1 L,Néctares y jugos,BOT,2.1,5.0,70,760,Centro de Distribución Callao
+JUG-006,Néctar tropical de maracuyá Linced 1 L,Néctares y jugos,BOT,2.18,5.2,70,710,Planta y Almacén Central
+JUG-007,Néctar de naranja Linced 1 L,Néctares y jugos,BOT,2.1,5.0,70,740,Centro de Distribución Norte
+JUG-008,Bebida de piña Linced 1 L,Néctares y jugos,BOT,2.15,5.1,70,690,Centro de Distribución Callao

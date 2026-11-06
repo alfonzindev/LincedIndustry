@@ -1,0 +1,20 @@
+sku_insumo,nombre,categoria,unidad,costo_unitario,stock_minimo,proveedor_ruc,proveedor_razon_social
+INS-PET-500,Botellas PET 500 ml cristal grado alimentario,Envases y botellas,UND,0.18,5000,20601478529,Envases y Tapas del Perú S.A.C.
+INS-PET-500,Botellas PET 500 ml cristal grado alimentario,Envases y botellas,UND,0.19,5000,20602547891,Empaques Flexibles Lima S.A.C.
+INS-PET-625,Botellas PET 625 ml personalizadas Linced Aqua,Envases y botellas,UND,0.22,4000,20601478529,Envases y Tapas del Perú S.A.C.
+INS-TAP-28,Tapas rosca 28 mm con liner hermético azul,Tapas y cierres,UND,0.045,10000,20601478529,Envases y Tapas del Perú S.A.C.
+INS-TAP-28,Tapas rosca 28 mm con liner hermético azul,Tapas y cierres,UND,0.048,10000,20602547891,Empaques Flexibles Lima S.A.C.
+INS-AZU-01,Azúcar blanca refinada industrial saco 50 kg,Endulzantes,KG,2.65,1500,20554876123,Distribuidora de Azúcar Santa Rosa E.I.R.L.
+INS-CON-MAN,Concentrado pulpa de manzana ácida pasteurizada,Concentrados frutales,KG,14.80,300,20456123789,Concentrados Frutales Andinos S.A.
+INS-CON-LIM,Concentrado natural de limón sutil concentrado 65 Brix,Concentrados frutales,KG,18.50,200,20456123789,Concentrados Frutales Andinos S.A.
+INS-CON-MAR,Concentrado de maracuyá aromático pasteurizado,Concentrados frutales,KG,16.20,250,20456123789,Concentrados Frutales Andinos S.A.
+INS-ADI-CAFE,Cafeína anhidra pura grado alimentario USP,Aditivos energéticos,KG,68.00,50,20478956123,Insumos Alimentarios del Pacífico S.A.C.
+INS-ADI-ACID,Ácido cítrico anhidro acidulante grado alimentario,Aditivos y conservantes,KG,7.20,400,20478956123,Insumos Alimentarios del Pacífico S.A.C.
+INS-ADI-BENZ,Benzoato de sodio conservante USP,Aditivos y conservantes,KG,9.80,100,20478956123,Insumos Alimentarios del Pacífico S.A.C.
+INS-ETI-AGU,Etiquetas BOPP envolventes Linced Aqua 625 ml,Etiquetas,UND,0.035,12000,20569124783,Etiquetas y Publicidad Integral S.R.L.
+INS-ETI-ENE,Etiquetas metalizadas termoencogibles Linced Energy,Etiquetas,UND,0.065,8000,20569124783,Etiquetas y Publicidad Integral S.R.L.
+INS-CAJ-24,Cajas corrugadas para 24 botellas reforzadas,Embalajes y cartones,UND,1.45,800,20607894512,Cartones Industriales Nova S.A.C.
+INS-CAJ-24,Cajas corrugadas para 24 botellas reforzadas,Embalajes y cartones,UND,1.52,800,20602547891,Empaques Flexibles Lima S.A.C.
+INS-FILM-TER,Film plástico termoencogible para six-pack,Películas y polietileno,KG,8.40,300,20602547891,Empaques Flexibles Lima S.A.C.
+INS-SAN-01,Detergente alcalino clorado para limpieza de tanques,Higiene y sanitización,GLN,28.50,40,20508765432,Aguas e Insumos Sanitarios S.A.C.
+INS-SRV-LOG,Servicio de flete y transporte refrigerado de planta,Servicios logísticos,GLB,350.00,0,20606294175,Logística Refrigerada del Centro S.A.C.

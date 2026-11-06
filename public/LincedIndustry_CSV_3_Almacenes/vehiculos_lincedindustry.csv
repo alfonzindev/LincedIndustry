@@ -1,0 +1,9 @@
+﻿codigo_vehiculo,placa,marca,modelo,anio,tipo_vehiculo,capacidad_kg,capacidad_m3,estado,observaciones
+VEH-001,DEMO-01,Hino,300,2023,Camion de reparto,3500,18,disponible,Datos ficticios; reemplazar por datos reales
+VEH-002,DEMO-02,Isuzu,NPR,2022,Camion de reparto,4000,20,disponible,Datos ficticios; reemplazar por datos reales
+VEH-003,DEMO-03,Hyundai,Mighty,2024,Camion mediano,5000,24,disponible,Datos ficticios; reemplazar por datos reales
+VEH-004,DEMO-04,Mitsubishi Fuso,Canter,2023,Camion de reparto,3500,17,disponible,Datos ficticios; reemplazar por datos reales
+VEH-005,DEMO-05,Foton,Aumark,2022,Camion mediano,4500,22,disponible,Datos ficticios; reemplazar por datos reales
+VEH-006,DEMO-06,JAC,N-Series,2024,Camion de reparto,3000,16,disponible,Datos ficticios; reemplazar por datos reales
+VEH-007,DEMO-07,Mercedes-Benz,Atego,2021,Camion pesado,8000,32,disponible,Datos ficticios; reemplazar por datos reales
+VEH-008,DEMO-08,Volkswagen,Delivery,2023,Camion mediano,6000,28,disponible,Datos ficticios; reemplazar por datos reales

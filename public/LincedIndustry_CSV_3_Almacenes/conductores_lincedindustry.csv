@@ -1,0 +1,6 @@
+﻿codigo_conductor,nombres,apellidos,tipo_documento,numero_documento,telefono,correo,licencia_conducir,categoria_licencia,fecha_vencimiento_licencia,estado,observaciones
+CON-001,Carlos Alberto,Ramirez Soto,DNI,70000001,900100101,carlos.ramirez.demo@example.com,Q70000001,A-IIb,2027-12-31,activo,Datos ficticios de demostracion; vincular cuenta real si corresponde
+CON-002,Miguel Angel,Torres Vega,DNI,70000002,900100102,miguel.torres.demo@example.com,Q70000002,A-IIIa,2028-06-30,activo,Datos ficticios de demostracion; vincular cuenta real si corresponde
+CON-003,Jorge Luis,Flores Medina,DNI,70000003,900100103,jorge.flores.demo@example.com,Q70000003,A-IIIb,2027-09-30,activo,Datos ficticios de demostracion; vincular cuenta real si corresponde
+CON-004,Luis Fernando,Castillo Rojas,DNI,70000004,900100104,luis.castillo.demo@example.com,Q70000004,A-IIb,2028-03-31,activo,Datos ficticios de demostracion; vincular cuenta real si corresponde
+CON-005,Andres Felipe,Quispe Huaman,DNI,70000005,900100105,andres.quispe.demo@example.com,Q70000005,A-IIIc,2027-11-30,activo,Datos ficticios de demostracion; vincular cuenta real si corresponde

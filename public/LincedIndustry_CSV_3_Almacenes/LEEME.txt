@@ -1,0 +1,20 @@
+LINCEDINDUSTRY ERP — DATOS CSV (3 ALMACENES)
+
+Archivos incluidos:
+- almacenes.csv: 3 almacenes.
+- clientes.csv: clientes comerciales.
+- proveedores.csv: proveedores de envases, insumos, empaques y servicios.
+- productos.csv: 24 productos de agua, energizantes y néctares/bebidas frutales.
+
+ORDEN DE IMPORTACIÓN EN CONFIGURACIÓN
+1. almacenes.csv
+2. clientes.csv
+3. proveedores.csv
+4. productos.csv
+
+IMPORTANTE SOBRE EL STOCK
+El importador actual asigna el stock inicial de cada SKU a un solo almacén. Los 24 productos están repartidos entre los tres almacenes (8 por almacén). Para mover un producto a otro almacén, usa el módulo de Ajustes y transferencias para generar movimientos en el Kardex.
+
+Si ya importaste los CSV anteriores con 8 almacenes, importar este archivo nuevo NO elimina los almacenes antiguos: el importador actual crea o actualiza registros, pero no borra los que no aparecen en el archivo. Para dejar solo estos 3, primero realiza copia de seguridad y utiliza la opción de reiniciar/limpiar los datos de ejemplo de Configuración si está disponible, o elimina manualmente los almacenes sobrantes; después importa estos archivos en el orden indicado. No limpies datos si tienes información que quieras conservar.
+
+Los datos comerciales son datos de ejemplo para la práctica y no deben utilizarse como registros reales.
